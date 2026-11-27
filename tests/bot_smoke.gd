@@ -179,6 +179,7 @@ func run() -> void:
 		await tap(_dot(_board().reached()) + Vector2(cos(a), sin(a)) * 20.0)
 		await wait(0.1)
 	expect(_board().reached() == 4, "three taps, each 20 px off the dot, join three dots (T01)")
+	expect(_text("NextLabel") == "Next: %d" % _board().next_number(), "and the next number is shown, with no nudge: '%s'" % _text("NextLabel"))
 	var before := _board().reached()
 	await tap(_dot(6))
 	await wait(0.15)
