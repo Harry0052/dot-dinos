@@ -1,0 +1,8 @@
+{
+ "_comment": "Touch: a finger within 'guarantee' px of the next dot's centre always reaches it (blueprint T01: a 25 px miss is never a miss); further out, up to the dot's edge plus 'snap' px, it reaches it when it is nearer the next dot than the one just joined - so a finger resting on a dot never joins the one after by accident. Dots are drawn 'dot_radius' px across the smallest canvas, never smaller.",
+ "dot_radius": 18.0,
+ "snap": 30.0,
+ "wrong_radius": 12.0,
+ "reveal_secs": 2.2,
+ "guarantee": 25.0
+}

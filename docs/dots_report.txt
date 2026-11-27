@@ -1,0 +1,13 @@
+Dot Dinos content report: every picture, on canvases 300, 330, 360, 420, 520, 700 px across.
+Tuning: dot radius 18.0 px (at least), snap 30.0 px, guaranteed reach 25.0 px.
+
+  Pebble    5 dots  OK    closest pair 32.6% of the canvas
+  Spike     8 dots  OK    closest pair 18.4% of the canvas
+  Trio     10 dots  OK    closest pair 15.9% of the canvas
+  Rexy     11 dots  OK    closest pair 14.6% of the canvas
+  Bronty   12 dots  OK    closest pair 15.7% of the canvas
+  Zoom     11 dots  OK    closest pair 18.0% of the canvas
+  Tank     12 dots  OK    closest pair 14.6% of the canvas
+  Honk     13 dots  OK    closest pair 14.8% of the canvas
+
+RESULT: every picture is well spaced, forgiving to a finger 25 px off, can't skip a number, and completes once

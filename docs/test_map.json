@@ -1,0 +1,58 @@
+{
+	"title": "Dot Dinos",
+	"sweeps": [
+		{"label": "Every picture is well spaced, forgiving and in order (content report)", "file": "docs/dots_report.txt", "prefixes": ["RESULT:"], "ok_pattern": "every picture is well spaced"}
+	],
+	"blueprint": [
+		{"id": "T01", "text": "No false negatives for 25px-finger error.",
+			"how": "For every dot of every picture, at five canvas sizes from a small phone to a tablet, a touch 5, 15 or 25 px from the next dot in any of 16 directions always reaches it. So does one 25 px beyond the dot's edge, wherever no other dot is nearer. The content report repeats the check at six sizes. On screen, the play-test bot taps 20 px off three dots in turn.",
+			"tests": ["test_dots.gd::test_t01_a_finger_25_px_off_still_counts"],
+			"bot": ["three taps, each 20 px off the dot, join three dots (T01)", "dragging along the dots joins them, in order"]},
+		{"id": "T02", "text": "Numbered dots follow a clear order.",
+			"how": "Dots join only in number order, one per touch. A finger resting or wobbling on a dot never joins the next. A tap on any other dot joins nothing, undoes nothing, and says which number is next. Lifting the finger on the dot just joined is not a mistake. The next dot glows, and its number is shown big at the top. Every picture's numbering is checked by the content report.",
+			"tests": ["test_dots.gd::test_t02_the_dots_follow_a_clear_order", "test_dots.gd::test_a_resting_finger_never_skips_a_number", "test_dots.gd::test_t02_a_tap_on_another_dot_never_draws_a_line", "test_dots.gd::test_t02_lifting_on_the_dot_just_joined_is_not_wrong"],
+			"bot": ["the next number is shown big", "and the next number is shown, with no nudge", "a tap on the wrong dot joins nothing and undoes nothing", "and says which is next"]},
+		{"id": "T03", "text": "Drawing resumes after interruption.",
+			"how": "Only the number of dots joined is saved, on every dot and when the app goes to the background. A board rebuilt from the save carries on exactly. On screen, the bot sends the app to the background mid-drawing, then reads the save file from disk.",
+			"tests": ["test_dots.gd::test_t03_a_drawing_comes_back_after_an_interruption", "test_kit.gd::test_flush_saves_every_change_even_without_commit"],
+			"bot": ["the dots joined are on disk"]},
+		{"id": "T04", "text": "Completion fires once.",
+			"how": "Reaching the last dot sends one 'complete' event. Touches after it do nothing. Collecting a dinosaur a second time adds nothing and opens nothing. On screen, the bot finishes all eight pictures, then draws Pebble again.",
+			"tests": ["test_dots.gd::test_t04_completion_fires_once", "test_dots.gd::test_habitats_open_and_names_are_presets"],
+			"bot": ["Pebble is collected", "all eight dinosaurs, once each", "all three places open", "drawing Pebble again adds no second Pebble"]},
+		{"id": "T05", "text": "No links/external actions in child flow.",
+			"how": "No script opens a URL or calls a shell, store or share API. The only buttons that leave a screen go to other screens of the game. The settings, the one grown-up area, are behind a grown-ups question. On every screen, the play-test bot checks that no text offers a link, a store or a share.",
+			"tests": ["test_dots.gd::test_t05_nothing_in_the_game_leads_outside_it", "test_kit.gd::test_game_needs_no_network"],
+			"bot": ["home: nothing leads outside the game", "draw: nothing leads outside the game", "park: nothing leads outside the game", "stickers: nothing leads outside the game", "the settings ask a grown-up first", "the right answer opens the settings"]},
+		{"id": "T06", "text": "All sounds can be muted.",
+			"how": "'All sound off' mutes the master audio bus, music included. It is saved, and applied again at start-up. The music and sound volumes can each go to zero.",
+			"tests": ["test_dots.gd::test_t06_every_sound_can_be_switched_off", "test_kit.gd::test_music_and_sound_volumes_are_independent_and_can_mute"],
+			"bot": ["'All sound off' silences everything (T06)"]}
+	],
+	"matrix": [
+		{"case": "Cold start", "tests": ["test_flow.gd::test_full_screen_flow_and_state_machine"], "bot": ["home: no text smaller than"]},
+		{"case": "First tutorial", "how": "The first picture is guided: the next dot glows, and a hint says 'Drag from dot to dot!' until the first two dots are joined. It ends when Pebble (5 dots) hatches; one drag through the dots is enough.", "bot": ["the first picture is guided", "the guide is done after the first picture"]},
+		{"case": "Interruption / phone call", "how": "Simulated: the OS 'focus out' notification is sent mid-drawing. The finger is let go and the dots are saved. A real call needs a device.", "bot": ["the dots joined are on disk"]},
+		{"case": "App background then resume", "tests": ["test_dots.gd::test_t03_a_drawing_comes_back_after_an_interruption", "test_kit.gd::test_flush_saves_every_change_even_without_commit"], "bot": ["the dots joined are on disk"]},
+		{"case": "Rapid double tapping", "how": "One dot per touch; a completed picture fires once; a dinosaur is collected once. Random multi-touch taps are part of the soak and the random-touch test.", "tests": ["test_dots.gd::test_t04_completion_fires_once", "test_dots.gd::test_random_touches_never_break_a_picture"], "soak": true},
+		{"case": "Swipe off-screen", "how": "A finger dragged off the canvas or off the screen simply stops joining; lifting it anywhere is safe. The soak drags touches past the edges of the screen.", "soak": true},
+		{"case": "Orientation / aspect mismatch", "how": "Portrait is locked in the project settings. Layouts are checked from a 360 x 640 phone to a 768 x 1024 tablet; the picture is always a square that fits.", "sizes": 4},
+		{"case": "30 fps vs 60 fps", "how": "Joining is decided by finger positions only, never by time. A fast drag is followed in 6 px steps between frames, so a slow frame can't jump over a dot. The hatching runs on elapsed time.", "tests": ["test_dots.gd::test_a_resting_finger_never_skips_a_number"]},
+		{"case": "Mute and reduced motion", "tests": ["test_kit.gd::test_music_and_sound_volumes_are_independent_and_can_mute", "test_kit.gd::test_reduce_motion_switch_disables_slow_motion", "test_dots.gd::test_t06_every_sound_can_be_switched_off"], "bot": ["'All sound off' silences everything (T06)"]},
+		{"case": "No connectivity", "how": "No script uses a network API and the Android export requests no network permission.", "tests": ["test_kit.gd::test_game_needs_no_network"]},
+		{"case": "Invalid save file", "tests": ["test_save_store.gd::test_corrupt_main_file_recovers_from_backup", "test_save_store.gd::test_unreadable_save_resets_to_defaults_without_crashing", "test_save_store.gd::test_invalid_fields_are_repaired_field_by_field", "test_dots.gd::test_a_damaged_save_is_repaired"]},
+		{"case": "Full replay / reset", "tests": ["test_kit.gd::test_reset_progress_clears_progress_but_keeps_settings", "test_flow.gd::test_full_screen_flow_and_state_machine"], "bot": ["drawing Pebble again adds no second Pebble"]},
+		{"case": "Completion twice in one frame", "how": "Touches after the last dot do nothing; finishing a dinosaur again is never 'new'.", "tests": ["test_dots.gd::test_t04_completion_fires_once"]},
+		{"case": "Launch on small screen", "bot_label": "360x640"},
+		{"case": "Larger text", "large_text": true, "tests": ["test_kit.gd::test_larger_text_scales_fonts"]},
+		{"case": "Random stress", "how": "Extra to the blueprint's list: 4,000 random touches and lifts on every picture, at five canvas sizes, including touches past the edges. The checks: dots only ever advance one at a time, and completion fires once.", "tests": ["test_dots.gd::test_random_touches_never_break_a_picture"]},
+		{"case": "Park and names", "how": "Habitats open at 3 and 6 dinosaurs. Names come only from a preset list (no typing in a child's game). Moves and names are saved.", "tests": ["test_dots.gd::test_habitats_open_and_names_are_presets"], "bot": ["tapping a dinosaur says hello", "a name picked from the list", "every sticker"]}
+	],
+	"not_tested": [
+		"Play by real children on a physical phone or tablet.",
+		"Sound by ear. Levels, lengths and the loop seam were checked numerically only.",
+		"iOS export (needs macOS and Xcode) and release-signed Android builds.",
+		"The web build was exported but not opened in a browser for this report.",
+		"Incoming calls and low-memory kills on real hardware (the app-pause path was simulated)."
+	]
+}
